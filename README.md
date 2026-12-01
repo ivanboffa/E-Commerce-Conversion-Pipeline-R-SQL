@@ -1,35 +1,40 @@
-# E-Commerce-Conversion-Pipeline-R-SQL
-End-to-end data engineering pipeline and statistical modeling to analyze e-commerce conversion drivers using SQL and R (MICE, Logistic Regression).
+# E-Commerce Conversion Analysis with SQL and R
 
+A data pipeline and model of session-level conversion in a seasonal e-commerce category: SQL for data preparation, R for imputation and logistic regression. Written for the course Data Engineering for MADS (MSc Marketing Analytics & Data Science, University of Groningen, 2026).
 
-# 🛒 E-Commerce Data Engineering & Conversion Modeling
+The project used data from an e-commerce retailer under a non-disclosure agreement. Data, schemas, brand names and business results are not included; the code is shared to show the method.
 
-*Disclaimer: This repository contains data engineering pipelines and statistical models developed for an academic assignment in collaboration with a leading e-commerce retailer. To comply with Non-Disclosure Agreements (NDA), all proprietary data, specific database schemas, exact business metrics, and brand names have been completely anonymized or omitted. The code is provided solely to demonstrate technical methodologies and data architecture.*
+## Data preparation (SQL)
 
-## 📊 Project Overview
-This project builds an end-to-end data pipeline to analyze session-based conversion rates in a highly seasonal e-commerce category. By integrating internal transactional logs with external APIs (weather data and search trends), the project aims to quantify the impact of user behavior, device usage, and contextual factors on purchasing probability.
+Raw event logs were turned into one row per session in PostgreSQL:
 
-## 🛠️ Data Engineering Pipeline (SQL)
-The data preparation phase was handled using **PostgreSQL** to aggregate raw event logs into a clean, session-level analytical dataset:
-* **Feature Engineering**: Extracted temporal variables (weekends, time of day) and browsing metrics (number of distinct product categories viewed).
-* **Window Functions**: Calculated dynamic brand familiarity scores (`session_brand_weight`) by partitioning historical purchase data using `DATE_TRUNC` and `OVER()`.
-* **Data Integration**: Joined multiple relational tables (`article_events`, `article`, `customers`) to create a flattened, enriched session table (`sessions_enriched`).
+- time variables (weekend, time of day) and browsing variables (number of distinct product categories viewed);
+- a brand familiarity score per session, computed from past purchases with window functions (`OVER()`, `DATE_TRUNC`);
+- joins of the event, article and customer tables into a single enriched session table.
 
-## 📈 Statistical Modeling & Data Science (R)
-The analytical dataset was processed and modeled in **R**, addressing real-world data imperfections:
-* **Missing Data Imputation**: Handled missing demographic and device data using **Multiple Imputation by Chained Equations (MICE)**, applying Predictive Mean Matching (PMM) and Polytomous Regression.
-* **Outlier Detection**: Identified multivariate outliers using the **Mahalanobis Distance** against a Chi-square distribution cutoff.
-* **Hypothesis Testing**: Conducted Pearson's Chi-square tests for categorical associations.
-* **Multivariable Logistic Regression**: Estimated the probability of conversion controlling for multicollinearity (assessed via Adjusted VIF).
-* **Data Visualization**: Built custom probability plots with 95% confidence intervals using `ggplot2` to visualize log-odds predictions.
+The session data was then combined with external weather and search-trend data.
 
-## 💡 Key Methodological Insights
-While business results are confidential, the methodological framework successfully demonstrated that:
-1. **Behavioral features** (e.g., browsing variety, brand familiarity) generally provide stronger predictive power for conversion than static demographic traits.
-2. **Channel constraints** (mobile vs. desktop friction) can be mathematically quantified to prioritize UX optimizations.
-3. **Contextual API data** (sunlight duration, temperature) serve as effective secondary covariates to refine the model's accuracy in seasonal categories.
+## Modelling (R)
 
-## 💻 Tech Stack
-* **Database / ETL**: SQL (PostgreSQL)
-* **Language**: R
-* **Key Libraries**: `tidyverse`, `mice` (Data Imputation), `lubridate`, `car` (VIF analysis), `broom`, `scales`
+- Missing demographic and device data imputed with multiple imputation by chained equations (MICE: predictive mean matching and polytomous regression).
+- Multivariate outliers detected with the Mahalanobis distance.
+- Chi-square tests for associations between categorical variables.
+- Logistic regression on conversion, with multicollinearity checked through VIF.
+- Predicted probability plots with 95% confidence intervals in ggplot2.
+
+## Main conclusions
+
+The business results are confidential. At a general level:
+
+- behavioural variables, such as browsing variety and brand familiarity, predicted conversion better than demographics;
+- the difference between mobile and desktop could be quantified, which helps decide where to improve the user experience;
+- weather variables such as sunshine and temperature were useful secondary controls in this seasonal category.
+
+## Repository
+
+```
+code/data_pipeline.sql       session-level data preparation
+code/conversion_analysis.R   imputation, outlier checks and logistic regression
+```
+
+R packages: tidyverse, mice, lubridate, car, broom, scales.
